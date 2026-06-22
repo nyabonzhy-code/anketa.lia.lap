@@ -1,0 +1,1172 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI-диагностика бизнеса — Digital Flow mit Lia Lap</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #0f0f0f;
+      color: #f0f0f0;
+      min-height: 100vh;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+      padding: 48px 24px 40px;
+      text-align: center;
+      border-bottom: 1px solid #ffffff10;
+    }
+
+    .hero-tag {
+      display: inline-block;
+      background: #e040fb20;
+      color: #e040fb;
+      border: 1px solid #e040fb40;
+      border-radius: 100px;
+      padding: 4px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 20px;
+    }
+
+    .hero h1 {
+      font-size: clamp(22px, 5vw, 32px);
+      font-weight: 700;
+      line-height: 1.3;
+      margin-bottom: 16px;
+      color: #fff;
+    }
+
+    .hero p {
+      font-size: 15px;
+      color: #aaa;
+      max-width: 520px;
+      margin: 0 auto 28px;
+      line-height: 1.6;
+    }
+
+    .case-card {
+      background: #ffffff08;
+      border: 1px solid #ffffff15;
+      border-radius: 12px;
+      padding: 16px 20px;
+      max-width: 520px;
+      margin: 0 auto;
+      text-align: left;
+    }
+
+    .case-card .label {
+      font-size: 11px;
+      color: #e040fb;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .case-card p {
+      font-size: 13px;
+      color: #ccc;
+      line-height: 1.6;
+      margin: 0;
+    }
+
+    .container {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 32px 20px 60px;
+    }
+
+
+    .question-block { margin-bottom: 24px; }
+
+    .question-label {
+      font-size: 14px;
+      font-weight: 600;
+      color: #eee;
+      margin-bottom: 10px;
+      line-height: 1.5;
+    }
+
+    .question-num { color: #e040fb; margin-right: 6px; }
+
+    .input-row {
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+    }
+
+    textarea {
+      flex: 1;
+      background: #1a1a1a;
+      border: 1px solid #2a2a2a;
+      border-radius: 10px;
+      color: #f0f0f0;
+      font-size: 14px;
+      font-family: inherit;
+      padding: 12px 14px;
+      resize: vertical;
+      min-height: 72px;
+      outline: none;
+      transition: border-color 0.2s;
+      line-height: 1.5;
+    }
+
+    textarea:focus { border-color: #e040fb; }
+    textarea.recording { border-color: #ff4444; background: #1f1010; }
+    textarea.transcribing { border-color: #f0a500; }
+
+    .mic-btn {
+      width: 44px;
+      height: 44px;
+      min-width: 44px;
+      border-radius: 10px;
+      border: 1px solid #2a2a2a;
+      background: #1a1a1a;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      transition: all 0.2s;
+      flex-shrink: 0;
+    }
+
+    .mic-btn:hover { border-color: #e040fb; background: #e040fb15; }
+    .mic-btn.recording { background: #ff444420; border-color: #ff4444; animation: pulse 1s infinite; }
+    .mic-btn.transcribing { background: #f0a50020; border-color: #f0a500; }
+
+    @keyframes pulse {
+      0%, 100% { box-shadow: 0 0 0 0 #ff444440; }
+      50% { box-shadow: 0 0 0 6px #ff444410; }
+    }
+
+    .mic-hint {
+      font-size: 11px;
+      color: #555;
+      margin-top: 5px;
+      text-align: right;
+    }
+
+    .submit-area {
+      margin-top: 36px;
+      text-align: center;
+    }
+
+    .btn-submit {
+      background: linear-gradient(135deg, #e040fb, #7c4dff);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 16px 40px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      width: 100%;
+      max-width: 400px;
+      transition: opacity 0.2s, transform 0.1s;
+    }
+
+    .btn-submit:hover { opacity: 0.9; }
+    .btn-submit:active { transform: scale(0.98); }
+    .btn-submit:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    #result-section { display: none; margin-top: 40px; }
+
+    .result-header {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    .result-header h2 {
+      font-size: 22px;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 8px;
+    }
+
+    .result-header p { font-size: 13px; color: #888; }
+
+    .loading-box {
+      background: #141414;
+      border: 1px solid #2a2a2a;
+      border-radius: 14px;
+      padding: 40px 24px;
+      text-align: center;
+    }
+
+    .spinner {
+      width: 36px;
+      height: 36px;
+      border: 3px solid #2a2a2a;
+      border-top-color: #e040fb;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 0 auto 16px;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .loading-text { font-size: 14px; color: #888; }
+
+    .error-box {
+      background: #1f0f0f;
+      border: 1px solid #ff444440;
+      border-radius: 12px;
+      padding: 20px;
+      color: #ff8888;
+      font-size: 14px;
+    }
+
+    .divider {
+      border: none;
+      border-top: 1px solid #1f1f1f;
+      margin: 32px 0;
+    }
+
+    .section-title {
+      font-size: 11px;
+      color: #555;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 20px;
+    }
+
+    /* ── Визуальная диагностика ── */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+
+    .summary-card {
+      background: #1a1a1a;
+      border: 1px solid #2a2a2a;
+      border-radius: 12px;
+      padding: 16px 12px;
+      text-align: center;
+    }
+
+    .summary-card .s-icon { font-size: 24px; margin-bottom: 8px; }
+    .summary-card .s-value {
+      font-size: 20px;
+      font-weight: 800;
+      color: #fff;
+      margin-bottom: 4px;
+      line-height: 1.2;
+    }
+    .summary-card .s-label { font-size: 11px; color: #666; }
+
+    .question-hint {
+      font-size: 12px;
+      color: #555;
+      margin-top: 6px;
+      line-height: 1.5;
+      font-style: italic;
+    }
+
+    .chips-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .chip {
+      padding: 8px 14px;
+      border-radius: 100px;
+      border: 1px solid #2a2a2a;
+      background: #1a1a1a;
+      color: #aaa;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.15s;
+      user-select: none;
+    }
+
+    .chip:hover { border-color: #e040fb60; color: #ddd; }
+
+    .chip.selected {
+      border-color: #e040fb;
+      background: #e040fb18;
+      color: #e040fb;
+      font-weight: 600;
+    }
+
+    .chip-other-input {
+      width: 100%;
+      margin-top: 8px;
+      background: #1a1a1a;
+      border: 1px solid #2a2a2a;
+      border-radius: 10px;
+      color: #f0f0f0;
+      font-size: 14px;
+      font-family: inherit;
+      padding: 10px 14px;
+      outline: none;
+      transition: border-color 0.2s;
+      display: none;
+    }
+
+    .chip-other-input:focus { border-color: #e040fb; }
+
+    .direction-card {
+      background: #141414;
+      border: 1px solid #2a2a2a;
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 16px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .direction-card.trigger {
+      border-color: #e040fb40;
+      background: linear-gradient(135deg, #1a0a1f 0%, #141414 60%);
+    }
+
+    .direction-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0;
+      width: 4px; height: 100%;
+      background: #2a2a2a;
+      border-radius: 4px 0 0 4px;
+    }
+
+    .direction-card.trigger::before { background: linear-gradient(180deg, #e040fb, #7c4dff); }
+    .direction-card.d2::before { background: #00bcd4; }
+    .direction-card.d3::before { background: #4caf50; }
+    .direction-card.d4::before { background: #ff9800; }
+    .direction-card.d5::before { background: #f44336; }
+
+    .dir-header {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .dir-num {
+      width: 28px;
+      height: 28px;
+      min-width: 28px;
+      border-radius: 50%;
+      background: #e040fb20;
+      color: #e040fb;
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .direction-card.d2 .dir-num { background: #00bcd420; color: #00bcd4; }
+    .direction-card.d3 .dir-num { background: #4caf5020; color: #4caf50; }
+    .direction-card.d4 .dir-num { background: #ff980020; color: #ff9800; }
+    .direction-card.d5 .dir-num { background: #f4433620; color: #f44336; }
+
+    .dir-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: #fff;
+      line-height: 1.3;
+      flex: 1;
+    }
+
+    .diff-badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 100px;
+      white-space: nowrap;
+    }
+
+    .diff-easy   { background: #4caf5020; color: #4caf50; border: 1px solid #4caf5040; }
+    .diff-medium { background: #ff980020; color: #ff9800; border: 1px solid #ff980040; }
+    .diff-hard   { background: #f4433620; color: #f44336; border: 1px solid #f4433640; }
+
+    .gain-box {
+      background: #ffffff08;
+      border-radius: 8px;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+      font-size: 13px;
+      color: #ddd;
+      line-height: 1.5;
+    }
+
+    .gain-box .gain-label {
+      font-size: 10px;
+      color: #888;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .dir-rows { display: flex; flex-direction: column; gap: 8px; }
+
+    .dir-row {
+      display: flex;
+      gap: 8px;
+      font-size: 13px;
+      line-height: 1.5;
+      color: #bbb;
+    }
+
+    .dir-row .row-label {
+      color: #666;
+      white-space: nowrap;
+      min-width: 80px;
+      font-size: 12px;
+    }
+
+    .product-card-box {
+      background: #e040fb10;
+      border: 1px solid #e040fb30;
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-top: 14px;
+      font-size: 13px;
+      color: #ddd;
+      line-height: 1.6;
+    }
+
+    .product-card-box .pc-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #e040fb;
+      margin-bottom: 8px;
+    }
+
+    .conclusion-box {
+      background: #1a1a1a;
+      border: 1px solid #2a2a2a;
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin-top: 8px;
+      font-size: 14px;
+      color: #ccc;
+      line-height: 1.6;
+    }
+
+    .cta-box {
+      text-align: center;
+      margin-top: 32px;
+      padding: 28px 20px;
+      background: linear-gradient(135deg, #1a0a1f, #0a0a1f);
+      border: 1px solid #e040fb30;
+      border-radius: 16px;
+    }
+
+    .cta-box h3 {
+      font-size: 18px;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 8px;
+    }
+
+    .cta-box p {
+      font-size: 13px;
+      color: #888;
+      margin-bottom: 20px;
+    }
+
+    .btn-cta {
+      display: inline-block;
+      background: linear-gradient(135deg, #e040fb, #7c4dff);
+      color: #fff;
+      text-decoration: none;
+      border-radius: 12px;
+      padding: 14px 36px;
+      font-size: 15px;
+      font-weight: 700;
+      transition: opacity 0.2s;
+    }
+
+    .btn-cta:hover { opacity: 0.9; }
+
+    .contacts-block {
+      background: #1a1a1a;
+      border: 1px solid #2a2a2a;
+      border-radius: 14px;
+      padding: 24px 20px;
+      margin-bottom: 32px;
+    }
+
+    .contacts-block .contacts-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: #aaa;
+      margin-bottom: 16px;
+    }
+
+    .contact-field { margin-bottom: 14px; }
+
+    .contact-field label {
+      display: block;
+      font-size: 12px;
+      color: #666;
+      margin-bottom: 6px;
+    }
+
+    .contact-field input {
+      width: 100%;
+      background: #111;
+      border: 1px solid #2a2a2a;
+      border-radius: 8px;
+      color: #f0f0f0;
+      font-size: 14px;
+      font-family: inherit;
+      padding: 10px 14px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .contact-field input:focus { border-color: #e040fb; }
+    .contact-field input::placeholder { color: #444; }
+
+    .gdpr-notice {
+      font-size: 11px;
+      color: #555;
+      line-height: 1.6;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid #222;
+    }
+
+    .gdpr-consent {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin-top: 20px;
+      padding: 14px 16px;
+      background: #111;
+      border: 1px solid #2a2a2a;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .gdpr-consent input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      min-width: 18px;
+      margin-top: 1px;
+      cursor: pointer;
+      accent-color: #e040fb;
+    }
+
+    .gdpr-consent label {
+      font-size: 12px;
+      color: #888;
+      line-height: 1.6;
+      cursor: pointer;
+    }
+
+    .gdpr-consent label a {
+      color: #e040fb;
+      text-decoration: none;
+    }
+
+    .gdpr-consent.error {
+      border-color: #ff444460;
+      background: #1f0f0f;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="hero">
+    <div class="hero-tag">Бесплатная диагностика</div>
+    <h1>Узнайте, что в вашем бизнесе<br>уже сейчас можно передать AI</h1>
+    <p>Каждую неделю вы делаете одни и те же задачи руками — и где-то в голове мысль: <em>это можно было бы не делать самому</em>. Ответьте на 8 вопросов и получите персональный разбор.</p>
+    <div class="case-card">
+      <div class="label">Кейс</div>
+      <p>Онлайн-школа получала 40+ сообщений в неделю и отвечала на каждое вручную. Настроила AI-воронку в Direct — первый ответ приходит автоматически за 10 секунд, ни одно сообщение больше не теряется. Владелец освободил 6 часов в неделю.</p>
+    </div>
+  </div>
+
+  <div class="container">
+
+
+    <div class="contacts-block">
+      <div class="contacts-title">Куда отправить результаты диагностики?</div>
+      <div class="contact-field">
+        <label for="c-name">Имя</label>
+        <input type="text" id="c-name" placeholder="Как вас зовут?">
+      </div>
+      <div class="contact-field">
+        <label for="c-phone">Телефон / WhatsApp</label>
+        <input type="tel" id="c-phone" placeholder="+49 000 000 0000">
+      </div>
+      <div class="contact-field">
+        <label for="c-email">Email</label>
+        <input type="email" id="c-email" placeholder="ваш@email.com">
+      </div>
+      <div class="gdpr-notice">
+        🔒 Ваши данные (имя, телефон, email) используются только для отправки результатов диагностики и обратной связи. Данные не передаются третьим лицам. Ответственный за обработку: Digital Flow mit Lia Lap (n.yabonzhy@gmail.com). Вы можете отозвать согласие в любой момент, написав на этот адрес.
+      </div>
+    </div>
+
+    <div class="section-title">7 вопросов · ~5 минут · можно голосом</div>
+
+    <div id="questions"></div>
+
+    <div class="gdpr-consent" id="gdpr-consent-block" onclick="document.getElementById('gdpr-check').click()">
+      <input type="checkbox" id="gdpr-check" onclick="event.stopPropagation(); this.closest('.gdpr-consent').classList.remove('error')">
+      <label for="gdpr-check">
+        Я согласен(а) на обработку моих персональных данных (имя, телефон, email) в целях получения AI-диагностики и последующей связи. Данные обрабатываются Digital Flow mit Lia Lap (n.yabonzhy@gmail.com) и не передаются третьим лицам. Я могу отозвать согласие в любое время. Подробнее: <a href="https://plume-reaper-5aa.notion.site/Impressum-Datenschutz-376a2c502a2180bb8f1efc6c119abeda" target="_blank" rel="noopener">Impressum & Datenschutz</a>.
+      </label>
+    </div>
+
+    <div class="submit-area">
+      <button class="btn-submit" id="submit-btn" onclick="submitForm()">
+        Получить AI-диагностику →
+      </button>
+    </div>
+
+    <div id="result-section">
+      <hr class="divider">
+      <div class="result-header">
+        <h2>Ваша персональная диагностика</h2>
+        <p>На основе ваших ответов</p>
+      </div>
+      <div id="result-content"></div>
+    </div>
+
+  </div>
+
+  <script>
+    const PROXY_URL = 'https://anketa.n-yabonzhy.workers.dev';
+    const SHEETS_URL = 'https://script.google.com/macros/s/AKfycbxTaqdCRSu1b7cI3Ayf2fXBLclq29wE-Ies6Djzv9Y1X92SUNr9NHBh368StH7OFJggWg/exec';
+
+    const QUESTIONS = [
+      {
+        text: "Чем занимается ваш бизнес или проект? Коротко — своими словами."
+      },
+      {
+        text: "Какие повторяющиеся задачи приходится делать в бизнесе каждый день?",
+        hint: "Например: отвечаю на сообщения, пишу посты, выставляю счета, созваниваюсь с клиентами, веду таблицы, ищу подрядчиков..."
+      },
+      {
+        text: "На какие задачи или дела уходит больше всего времени?",
+        hint: "Не думайте долго — первое, что пришло в голову, скорее всего и есть правда."
+      },
+      {
+        text: "Есть задачи, которые регулярно накапливаются или откладываются, но от них зависит результативность проекта и больше продаж?",
+        hint: "Например: выставить счёт, ответить на заявку, опубликовать пост, напомнить клиенту о встрече..."
+      },
+      {
+        text: "Какие задачи или дела хотели бы делегировать или упростить их выполнение?",
+        hint: "Например: копирую данные из одного места в другое, вручную пишу одно и то же разным людям, ищу информацию по переписке..."
+      },
+      {
+        text: "Какими инструментами вы пользуетесь в работе?",
+        hint: "Отметьте всё подходящее — это поможет понять, что уже можно автоматизировать прямо сейчас.",
+        type: "chips",
+        options: ["Instagram", "WhatsApp", "Telegram", "Email / почта", "Google Таблицы", "Notion", "CRM-система", "Другое"]
+      },
+      {
+        text: "Сколько времени в день уходит на рутинные, повторяющиеся действия?",
+        hint: "Примерно: 20 минут? Час? Больше двух? Точность не важна."
+      },
+    ];
+
+    const SYSTEM_PROMPT = `Вы эксперт по AI-автоматизации для малого бизнеса и блогеров в Германии. Проанализируйте ответы предпринимателя и выдайте 3–5 направлений автоматизации.
+
+ГЛАВНОЕ ПРАВИЛО — DSGVO (GDPR):
+Предлагайте ТОЛЬКО автоматизации, которые работают с бизнес-данными, а НЕ с персональными данными клиентов.
+Разрешено автоматизировать:
+- Контент и тексты (посты, описания, ответы на отзывы)
+- Внутренние процессы (расписания, задачи, отчёты, напоминания)
+- Обработку бизнес-информации (прайсы, каталоги, FAQ)
+- Коммуникацию на основе готовых шаблонов без хранения данных клиентов
+- Анализ публичной информации (конкуренты, отзывы, SEO)
+Запрещено предлагать (не включать в список вообще):
+- Сбор и хранение персональных данных клиентов (имена, телефоны, email, адреса)
+- Автоматическую рассылку без явного согласия получателей
+- Любое профилирование клиентов
+- Всё, что потенциально требует проверки DSGVO — просто не предлагайте это.
+В диагностику попадают ТОЛЬКО 100% DSGVO-чистые автоматизации. Если вы не уверены — не включайте направление.
+
+Остальные правила:
+- Только то, что написал клиент. Не придумывайте.
+- Приоритет: (1) влияние на деньги/клиентов, (2) инструменты уже есть.
+- Запрещено: "оптимизировать", "улучшить", "повысить эффективность", "синергия".
+- Обращайтесь к клиенту на ВЫ. Пишите языком клиента, не технически.
+- Если из ответов видно, что бизнес в стадии запуска — preliminary: true.
+- ТРИГГЕР: если упоминается Instagram/Direct/переписка — первое направление "Instagram Direct-воронка", is_trigger: true.
+
+Верните ТОЛЬКО валидный JSON без markdown, строго по этой схеме:
+{"preliminary":false,"summary":{"hours_saved":"оценка экономии времени","main_gain":"главный выигрыш одной фразой","quick_win":"название быстрейшего направления"},"directions":[{"num":1,"title":"Название","is_trigger":false,"automate":"что автоматизировать","currently_manual":"что делается руками и сколько времени","client_gains":"что получит бизнес конкретно","difficulty":"Просто","first_step":"одно действие на 1–2 дня","diy_trap":"где застревают при DIY","product_card":null}],"conclusion":"Быстрее всего результат даст N — потому что...","next_step":"конкретный призыв к действию"}
+
+Если is_trigger true — product_card: {"title":"Instagram Direct-воронка","subtitle":"Настройка AI-ассистента в Instagram Direct под ваш бизнес","includes":["Настройка автоматических ответов на входящие сообщения","Сценарий воронки: приветствие → потребность → следующий шаг","Подключение к вашему Instagram и тест на живых сообщениях","Инструкция: что менять самостоятельно после сдачи"],"excludes":"Создание контента, настройка рекламы","deadline":"3 рабочих дня после получения доступа"}`;
+
+    // Build question blocks
+    const questionsDiv = document.getElementById('questions');
+    QUESTIONS.forEach((q, i) => {
+      const num = i + 1;
+
+      const block = document.createElement('div');
+      block.className = 'question-block';
+
+      // Label
+      const label = document.createElement('div');
+      label.className = 'question-label';
+      const numSpan = document.createElement('span');
+      numSpan.className = 'question-num';
+      numSpan.textContent = num + '.';
+      label.appendChild(numSpan);
+      label.appendChild(document.createTextNode(q.text));
+      block.appendChild(label);
+
+      // Hint under label
+      if (q.hint) {
+        const hintEl = document.createElement('div');
+        hintEl.className = 'question-hint';
+        hintEl.textContent = q.hint;
+        block.appendChild(hintEl);
+      }
+
+      if (q.type === 'chips') {
+        // Chip selector
+        const grid = document.createElement('div');
+        grid.className = 'chips-grid';
+        grid.id = 'chips' + num;
+
+        let otherInput = null;
+
+        q.options.forEach(opt => {
+          const chip = document.createElement('div');
+          chip.className = 'chip';
+          chip.textContent = opt;
+          chip.dataset.value = opt;
+          chip.addEventListener('click', () => {
+            chip.classList.toggle('selected');
+            if (opt === 'Другое' && otherInput) {
+              otherInput.style.display = chip.classList.contains('selected') ? 'block' : 'none';
+            }
+          });
+          grid.appendChild(chip);
+        });
+
+        block.appendChild(grid);
+
+        // "Другое" text input
+        otherInput = document.createElement('input');
+        otherInput.type = 'text';
+        otherInput.className = 'chip-other-input';
+        otherInput.id = 'q' + num + '_other';
+        otherInput.placeholder = 'Укажите свой вариант...';
+        block.appendChild(otherInput);
+
+      } else {
+        // Textarea + mic
+        const row = document.createElement('div');
+        row.className = 'input-row';
+
+        const ta = document.createElement('textarea');
+        ta.id = 'q' + num;
+        ta.placeholder = 'Напишите или нажмите 🎙 и говорите...';
+
+        const btn = document.createElement('button');
+        btn.className = 'mic-btn';
+        btn.id = 'mic' + num;
+        btn.title = 'Говорить';
+        btn.textContent = '🎙';
+        btn.addEventListener('click', () => toggleRecording(num));
+
+        row.appendChild(ta);
+        row.appendChild(btn);
+        block.appendChild(row);
+
+        const micHint = document.createElement('div');
+        micHint.className = 'mic-hint';
+        micHint.id = 'hint' + num;
+        block.appendChild(micHint);
+      }
+
+      questionsDiv.appendChild(block);
+    });
+
+    // Voice recording
+    let activeRecorder = null;
+    let activeQuestion = null;
+    let audioChunks = [];
+
+    async function toggleRecording(num) {
+      const apiKey = null; // ключ хранится на сервере
+
+      if (activeQuestion === num && activeRecorder && activeRecorder.state === 'recording') {
+        activeRecorder.stop();
+        return;
+      }
+
+      if (activeRecorder && activeRecorder.state === 'recording') {
+        activeRecorder.stop();
+        await new Promise(r => setTimeout(r, 300));
+      }
+
+      const textarea = document.getElementById('q' + num);
+      const micBtn = document.getElementById('mic' + num);
+      const hint = document.getElementById('hint' + num);
+
+      let stream;
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      } catch (e) {
+        alert('Нет доступа к микрофону. Разреши доступ в браузере.');
+        return;
+      }
+
+      audioChunks = [];
+      activeQuestion = num;
+
+      const mimeType = MediaRecorder.isTypeSupported('audio/webm') ? 'audio/webm' : 'audio/mp4';
+      activeRecorder = new MediaRecorder(stream, { mimeType });
+
+      activeRecorder.ondataavailable = e => {
+        if (e.data.size > 0) audioChunks.push(e.data);
+      };
+
+      activeRecorder.onstart = () => {
+        micBtn.classList.add('recording');
+        micBtn.textContent = '⏹';
+        textarea.classList.add('recording');
+        hint.textContent = 'Запись... нажми ⏹ чтобы остановить';
+      };
+
+      activeRecorder.onstop = async () => {
+        stream.getTracks().forEach(t => t.stop());
+        micBtn.classList.remove('recording');
+        micBtn.classList.add('transcribing');
+        micBtn.textContent = '⏳';
+        textarea.classList.remove('recording');
+        textarea.classList.add('transcribing');
+        hint.textContent = 'Транскрибирую...';
+
+        const blob = new Blob(audioChunks, { type: mimeType });
+        const ext = mimeType.includes('webm') ? 'webm' : 'mp4';
+
+        try {
+          const formData = new FormData();
+          formData.append('file', blob, 'audio.' + ext);
+          formData.append('model', 'whisper-1');
+          formData.append('language', 'ru');
+
+          const res = await fetch(PROXY_URL + '/transcribe', {
+            method: 'POST',
+            body: formData
+          });
+
+          if (!res.ok) {
+            const err = await res.json();
+            throw new Error(err.error?.message || 'Ошибка API');
+          }
+
+          const data = await res.json();
+          const existing = textarea.value.trim();
+          textarea.value = existing ? existing + ' ' + data.text : data.text;
+          hint.textContent = '✓ Готово — можешь отредактировать';
+        } catch (e) {
+          hint.textContent = '⚠ Ошибка: ' + e.message;
+        } finally {
+          micBtn.classList.remove('transcribing');
+          micBtn.textContent = '🎙';
+          textarea.classList.remove('transcribing');
+          activeQuestion = null;
+          activeRecorder = null;
+        }
+      };
+
+      activeRecorder.start();
+    }
+
+    const DIFF_CLASS = { 'Просто': 'diff-easy', 'Средне': 'diff-medium', 'Сложно': 'diff-hard' };
+    const DIR_CLASS  = ['trigger', 'd2', 'd3', 'd4', 'd5'];
+
+    function el(tag, cls, text) {
+      const e = document.createElement(tag);
+      if (cls) e.className = cls;
+      if (text !== undefined) e.textContent = text;
+      return e;
+    }
+
+    function renderDiagnosis(d, container) {
+      // Предварительная пометка
+      if (d.preliminary) {
+        const note = el('div', 'conclusion-box');
+        note.textContent = '⚠️ Диагностика предварительная — бизнес на стадии запуска.';
+        note.style.marginBottom = '20px';
+        container.appendChild(note);
+      }
+
+      // Сводка — 3 карточки
+      const grid = el('div', 'summary-grid');
+      const summaryItems = [
+        { icon: '⏱', value: d.summary.hours_saved, label: 'Экономия времени' },
+        { icon: '🎯', value: d.summary.main_gain,   label: 'Главный выигрыш' },
+        { icon: '⚡', value: d.summary.quick_win,   label: 'Быстрый старт' },
+      ];
+      summaryItems.forEach(s => {
+        const card = el('div', 'summary-card');
+        card.appendChild(el('div', 's-icon', s.icon));
+        card.appendChild(el('div', 's-value', s.value));
+        card.appendChild(el('div', 's-label', s.label));
+        grid.appendChild(card);
+      });
+      container.appendChild(grid);
+
+      // Карточки направлений
+      d.directions.forEach((dir, idx) => {
+        const cls = 'direction-card ' + (dir.is_trigger ? 'trigger' : (DIR_CLASS[idx] || 'd2'));
+        const card = el('div', cls);
+
+        // Заголовок
+        const header = el('div', 'dir-header');
+        header.appendChild(el('div', 'dir-num', String(dir.num)));
+        header.appendChild(el('div', 'dir-title', dir.title));
+        const diffCls = DIFF_CLASS[dir.difficulty] || 'diff-medium';
+        header.appendChild(el('span', 'diff-badge ' + diffCls, dir.difficulty));
+        card.appendChild(header);
+
+        // Выигрыш
+        const gainBox = el('div', 'gain-box');
+        gainBox.appendChild(el('div', 'gain-label', '✅ Что вы получите'));
+        gainBox.appendChild(document.createTextNode(dir.client_gains));
+        card.appendChild(gainBox);
+
+        // Строки
+        const rows = el('div', 'dir-rows');
+        const rowData = [
+          ['Сейчас руками', dir.currently_manual],
+          ['Первый шаг',    dir.first_step],
+          ['Частая ловушка',dir.diy_trap],
+        ];
+        rowData.forEach(([label, val]) => {
+          const row = el('div', 'dir-row');
+          row.appendChild(el('span', 'row-label', label));
+          row.appendChild(document.createTextNode(val));
+          rows.appendChild(row);
+        });
+        card.appendChild(rows);
+
+        // Карточка продукта (триггер)
+        if (dir.product_card) {
+          const pc = dir.product_card;
+          const box = el('div', 'product-card-box');
+          box.appendChild(el('div', 'pc-title', '📌 ' + pc.title));
+          box.appendChild(el('p', null, pc.subtitle));
+          const ul = el('ul', null);
+          ul.style.cssText = 'margin: 8px 0 8px 16px; color: #bbb; font-size: 13px; line-height: 1.7';
+          pc.includes.forEach(item => {
+            const li = el('li', null, item);
+            ul.appendChild(li);
+          });
+          box.appendChild(ul);
+          const excl = el('p', null, '❌ Не входит: ' + pc.excludes);
+          excl.style.cssText = 'font-size: 12px; color: #666; margin-top: 6px';
+          box.appendChild(excl);
+          const dead = el('p', null, '🗓 Срок: ' + pc.deadline);
+          dead.style.cssText = 'font-size: 12px; color: #888; margin-top: 4px';
+          box.appendChild(dead);
+          card.appendChild(box);
+        }
+
+        container.appendChild(card);
+      });
+
+      // Вывод
+      const conc = el('div', 'conclusion-box', d.conclusion);
+      container.appendChild(conc);
+
+      // CTA — запись на созвон
+      const cta = el('div', 'cta-box');
+      cta.appendChild(el('h3', null, '🔥 Хотите запустить это за 3 дня?'));
+      cta.appendChild(el('p', null, d.next_step || 'На бесплатном 30-минутном разборе разберём ваш конкретный случай и определим первый шаг, который даст результат быстрее всего.'));
+
+      const ctaList = el('ul', null);
+      ctaList.style.cssText = 'list-style:none;margin:0 0 24px;padding:0;text-align:left;display:inline-block;';
+      ['✅ Разберём ваш главный затык в процессах', '✅ Определим, что автоматизировать первым', '✅ Составим конкретный план на 2 недели', '✅ Без обязательств — только польза'].forEach(item => {
+        const li = el('li', null, item);
+        li.style.cssText = 'font-size:13px;color:#ccc;padding:5px 0;line-height:1.5;';
+        ctaList.appendChild(li);
+      });
+      cta.appendChild(ctaList);
+
+      const btn = document.createElement('a');
+      btn.className = 'btn-cta';
+      btn.href = 'https://calendly.com/n-yabonzhy/30min';
+      btn.target = '_blank';
+      btn.rel = 'noopener';
+      btn.textContent = 'Записаться на бесплатный разбор →';
+      cta.appendChild(btn);
+
+      const urgency = el('p', null, '🗓 Осталось 2 свободных места на этой неделе');
+      urgency.style.cssText = 'font-size:12px;color:#e040fb;margin:16px 0 0;';
+      cta.appendChild(urgency);
+
+      container.appendChild(cta);
+    }
+
+    // Submit
+    async function submitForm() {
+      const name  = document.getElementById('c-name').value.trim();
+      const phone = document.getElementById('c-phone').value.trim();
+      const email = document.getElementById('c-email').value.trim();
+
+      if (!name && !phone && !email) {
+        alert('Заполни хотя бы одно контактное поле — имя, телефон или email.');
+        return;
+      }
+
+      const gdprCheck = document.getElementById('gdpr-check');
+      if (!gdprCheck.checked) {
+        const block = document.getElementById('gdpr-consent-block');
+        block.classList.add('error');
+        block.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+
+      const answers = QUESTIONS.map((q, i) => {
+        const num = i + 1;
+        let val;
+        if (q.type === 'chips') {
+          const selected = [...document.querySelectorAll('#chips' + num + ' .chip.selected')].map(c => c.dataset.value);
+          const otherEl = document.getElementById('q' + num + '_other');
+          if (otherEl && otherEl.value.trim() && selected.includes('Другое')) {
+            const idx = selected.indexOf('Другое');
+            selected[idx] = 'Другое: ' + otherEl.value.trim();
+          }
+          val = selected.join(', ') || '(не выбрано)';
+        } else {
+          val = document.getElementById('q' + num).value.trim() || '(не заполнено)';
+        }
+        return 'Вопрос ' + num + ': ' + q.text + '\nОтвет: ' + val;
+      }).join('\n\n');
+
+      const btn = document.getElementById('submit-btn');
+      btn.disabled = true;
+      btn.textContent = 'Анализирую...';
+
+      const resultSection = document.getElementById('result-section');
+      const resultContent = document.getElementById('result-content');
+      resultSection.style.display = 'block';
+
+      // Show loading using safe DOM
+      resultContent.textContent = '';
+      const loadingBox = document.createElement('div');
+      loadingBox.className = 'loading-box';
+      const spinner = document.createElement('div');
+      spinner.className = 'spinner';
+      const loadingText = document.createElement('div');
+      loadingText.className = 'loading-text';
+      loadingText.textContent = 'AI анализирует твои ответы...';
+      loadingBox.appendChild(spinner);
+      loadingBox.appendChild(loadingText);
+      resultContent.appendChild(loadingBox);
+
+      resultSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+      try {
+        const res = await fetch(PROXY_URL + '/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            model: 'gpt-4o',
+            messages: [
+              { role: 'system', content: SYSTEM_PROMPT },
+              { role: 'user', content: '[ОТВЕТЫ КЛИЕНТА]\n' + answers + '\n[/ОТВЕТЫ КЛИЕНТА]' }
+            ],
+            temperature: 0.7,
+            max_tokens: 2000
+          })
+        });
+
+        if (!res.ok) {
+          const err = await res.json();
+          throw new Error(err.error?.message || 'Ошибка API');
+        }
+
+        const data = await res.json();
+        const raw = data.choices[0].message.content;
+        let diag;
+        try { diag = JSON.parse(raw); } catch(e) { diag = null; }
+
+        resultContent.textContent = '';
+
+        if (diag) {
+          renderDiagnosis(diag, resultContent);
+        } else {
+          const box = document.createElement('div');
+          box.className = 'conclusion-box';
+          box.textContent = raw;
+          resultContent.appendChild(box);
+        }
+
+        const text = raw;
+
+        // Отправка в Google Sheets
+        function getAnswer(num) {
+          const q = QUESTIONS[num - 1];
+          if (q.type === 'chips') {
+            const selected = [...document.querySelectorAll('#chips' + num + ' .chip.selected')].map(c => c.dataset.value);
+            const otherEl = document.getElementById('q' + num + '_other');
+            if (otherEl && otherEl.value.trim() && selected.includes('Другое')) {
+              const idx = selected.indexOf('Другое');
+              selected[idx] = 'Другое: ' + otherEl.value.trim();
+            }
+            return selected.join(', ');
+          }
+          return document.getElementById('q' + num).value.trim();
+        }
+        const rowData = {
+          timestamp: new Date().toISOString(),
+          name, phone, email,
+          q1: getAnswer(1), q2: getAnswer(2), q3: getAnswer(3), q4: getAnswer(4),
+          q5: getAnswer(5), q6: getAnswer(6), q7: getAnswer(7),
+          diagnosis: text
+        };
+        fetch(SHEETS_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain' },
+          body: JSON.stringify(rowData)
+        }).catch(() => {}); // тихо, не мешаем пользователю
+
+        // Telegram-уведомление
+        const tgMsg = '🔔 Новая диагностика!\n\n'
+          + '👤 ' + (name || '—') + '\n'
+          + '📞 ' + (phone || '—') + '\n'
+          + '📧 ' + (email || '—') + '\n\n'
+          + '⏰ ' + new Date().toLocaleString('ru-RU', { timeZone: 'Europe/Berlin' });
+        fetch('https://api.telegram.org/bot8169167896:AAGnZ3acAYExyscX4HqCGssMtUO4CsbppSc/sendMessage', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ chat_id: 495633410, text: tgMsg })
+        }).catch(() => {});
+
+      } catch (e) {
+        resultContent.textContent = '';
+        const errBox = document.createElement('div');
+        errBox.className = 'error-box';
+        errBox.textContent = '⚠ Ошибка: ' + e.message + '\n\nПроверь API-ключ и подключение к интернету.';
+        resultContent.appendChild(errBox);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Получить AI-диагностику →';
+      }
+    }
+  </script>
+
+</body>
+</html>
